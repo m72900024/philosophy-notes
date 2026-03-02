@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人生哲學探索 · 影片筆記庫</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #22263a;
+    --accent: #7c6ff7;
+    --accent2: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #2d3252;
+    --tag-fa: #dc2626;
+    --tag-dao: #16a34a;
+    --tag-stoic: #2563eb;
+    --tag-psy: #d97706;
+    --tag-mgmt: #0891b2;
+    --tag-buddhism: #9333ea;
+    --tag-love: #db2777;
+    --tag-biz: #059669;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #2d1b69 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 8px; }
+  header p { color: var(--muted); font-size: 1rem; }
+  header .stats { display: flex; justify-content: center; gap: 32px; margin-top: 24px; }
+  header .stat { text-align: center; }
+  header .stat-num { font-size: 1.8rem; font-weight: 700; color: var(--accent2); }
+  header .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    background: var(--card); justify-content: center;
+  }
+  .filter-btn {
+    padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 0.85rem; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 32px rgba(124,111,247,0.2);
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px 12px;
+  }
+  .card-num {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--accent); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+  }
+  .card-title { font-weight: 600; font-size: 1rem; line-height: 1.4; }
+  .card-meta { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px 12px; }
+  .tag {
+    padding: 2px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 500;
+  }
+  .tag-法家 { background: rgba(220,38,38,0.2); color: #fca5a5; }
+  .tag-道家 { background: rgba(22,163,74,0.2); color: #86efac; }
+  .tag-斯多葛 { background: rgba(37,99,235,0.2); color: #93c5fd; }
+  .tag-心理學 { background: rgba(217,119,6,0.2); color: #fcd34d; }
+  .tag-管理 { background: rgba(8,145,178,0.2); color: #67e8f9; }
+  .tag-佛學 { background: rgba(147,51,234,0.2); color: #d8b4fe; }
+  .tag-感情 { background: rgba(219,39,119,0.2); color: #f9a8d4; }
+  .tag-商業 { background: rgba(5,150,105,0.2); color: #6ee7b7; }
+  .tag-人脈 { background: rgba(245,158,11,0.2); color: #fde68a; }
+  .tag-認知 { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+  .card-preview {
+    padding: 0 20px 16px;
+    font-size: 0.85rem; color: var(--muted); line-height: 1.6;
+    border-top: 1px solid var(--border); padding-top: 12px;
+  }
+  .card-date { padding: 10px 20px; font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--border); }
+  .stars { color: var(--accent2); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    overflow-y: auto; padding: 24px;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; max-width: 760px; width: 100%;
+    margin: auto; padding: 32px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--card2); border: none; color: var(--muted);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+  }
+  .modal h2 { font-size: 1.4rem; margin-bottom: 16px; line-height: 1.4; }
+  .modal-content { font-size: 0.9rem; line-height: 1.8; color: var(--text); }
+  .modal-content h3 { color: var(--accent2); margin: 20px 0 8px; font-size: 1rem; }
+  .modal-content p { margin-bottom: 10px; }
+  .modal-content ul { padding-left: 20px; margin-bottom: 10px; }
+  .modal-content li { margin-bottom: 4px; }
+  .quote-box {
+    background: var(--card2); border-left: 3px solid var(--accent);
+    padding: 12px 16px; border-radius: 0 8px 8px 0;
+    font-style: italic; color: var(--accent2); margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  .ethics-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.3);
+    color: #fca5a5; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; margin-top: 8px;
+  }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.6rem; }
+    .grid { grid-template-columns: 1fr; }
+    main { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧠 人生哲學探索</h1>
+  <p>Azen 的影片筆記知識庫</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">13</div><div class="stat-label">影片筆記</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">哲學流派</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">核心主題</div></div>
+  </div>
+</header>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all')">全部</button>
+  <button class="filter-btn" onclick="filter('以退為進')">以退為進</button>
+  <button class="filter-btn" onclick="filter('感情')">感情</button>
+  <button class="filter-btn" onclick="filter('人脈')">人脈</button>
+  <button class="filter-btn" onclick="filter('管理')">管理</button>
+  <button class="filter-btn" onclick="filter('認知')">認知/哲學</button>
+</div>
+
+<main>
+<div class="grid" id="grid"></div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modal-title"></h2>
+    <div id="modal-tags" style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+    <div class="modal-content" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const videos = [
+  {
+    id: "01", file: "01_hanfeizi",
+    title: "韓非子「在旁術」",
+    subtitle: "《韓非子·八姦》第三術",
+    date: "2026-02-15", source: "TikTok", duration: "5:51",
+    tags: ["法家", "以退為進"],
+    stars: 5, ethics: true,
+    preview: "借勢不爭功、影響思維不勸說、讓對方覺得是他的主意。御人者，無形而勝有形。",
+    categories: ["以退為進"],
+    body: `
+      <h3>三層在旁術</h3>
+      <ul>
+        <li><b>第一層：借勢不爭功</b> — 順從執行，讓問題自己暴露。不爭位置，讓權力自己來。</li>
+        <li><b>第二層：影響思維不勸說</b> — 引導對方回憶，讓對方自我說服。</li>
+        <li><b>第三層：讓對方覺得是他的主意</b> — 掌握執行解釋空間，保全面子達成目的。</li>
+      </ul>
+      <h3>案例：老王 vs. 空降主管小劉</h3>
+      <p>老王不正面對抗，完全按新流程執行，讓問題自然暴露。</p>
+      <div class="quote-box">「劉總之前的判斷其實很準，只是下面的人執行沒到位」</div>
+      <h3>金句</h3>
+      <div class="quote-box">「智人者，在旁而不在上；御人者，無形而勝有形」</div>
+      <h3>倫理邊界</h3>
+      <ul>
+        <li>✅ 用得好 = 智慧（護己不傷人）</li>
+        <li>❌ 用不好 = 操控（傷人失信任）</li>
+      </ul>
+      <h3>學校應用準則</h3>
+      <p>涉及我的利益嗎？不涉及 → 省力氣讓步；涉及 → 選對時機爭。</p>
+    `
+  },
+  {
+    id: "02", file: "02_victory",
+    title: "把形式上的勝利讓給對方",
+    subtitle: "",
+    date: "2026-02-15", source: "TikTok", duration: "約6分",
+    tags: ["道家", "以退為進"],
+    stars: 5, ethics: false,
+    preview: "不涉及利益時，他說錯你也說對。把形式上的勝利讓給對方，實際勝利留給自己。",
+    categories: ["以退為進"],
+    body: `
+      <div class="quote-box">「不涉及利益時，他說錯你也說對。把形式上的勝利讓給對方，把實際上的勝利留給自己。」</div>
+      <h3>案例一：東北麻辣湯大爺</h3>
+      <p>大爺炫耀月收入，全身名牌大姐只說「太厲害了」。智慧：看穿大爺真正需求是被認可，不是討論收入。</p>
+      <h3>案例二：收納師學徒</h3>
+      <p>學徒當眾糾正客戶「水晶不能放窗邊」導致場面尷尬。</p>
+      <p>老闆的智慧：客戶目的不是收納，是在閨蜜面前展現自己過得好。正確做法：晚上私訊提醒。</p>
+      <h3>金句</h3>
+      <div class="quote-box">「知識你都懂了，但人情世故砸了」</div>
+      <div class="quote-box">「他的目的不是收納，是展現自己過得好」</div>
+    `
+  },
+  {
+    id: "03", file: "03_dating",
+    title: "約會五問測試法",
+    subtitle: "",
+    date: "2026-02-15", source: "TikTok", duration: "6:51",
+    tags: ["感情", "心理學"],
+    stars: 4, ethics: false,
+    preview: "五個問題間接測試價值觀、金錢觀、感情態度。用間接問題引導真實想法。",
+    categories: ["感情"],
+    body: `
+      <h3>五個問題</h3>
+      <ul>
+        <li><b>①</b> 你相不相信男女之間有純友誼？→ <b>測：價值觀</b></li>
+        <li><b>②</b> 你覺得彩禮需要準備多少？→ <b>測：金錢觀</b></li>
+        <li><b>③</b> 我哪裡還可以做得更好？→ <b>測：是否在意你</b></li>
+        <li><b>④</b> 如果在一起，你想像的戀愛生活是怎樣？→ <b>測：藍圖</b></li>
+        <li><b>⑤</b> 男人哪個瞬間會讓你心動？→ <b>測：心動觸發點</b></li>
+      </ul>
+      <h3>核心哲學</h3>
+      <p>與在旁術相通——用間接問題探知對方真正想法，不直接詢問。</p>
+      <div class="quote-box">「這五個問題只是技巧工具，關鍵是你要真心想了解她」</div>
+    `
+  },
+  {
+    id: "04", file: "04_criticism",
+    title: "處理批評的心理學方法",
+    subtitle: "",
+    date: "2026-02-15", source: "TikTok", duration: "約4分",
+    tags: ["斯多葛", "心理學"],
+    stars: 5, ethics: false,
+    preview: "沒有人能傷害你，除非你允許他。垃圾桶練習法：有用收，沒用丟。",
+    categories: ["認知"],
+    body: `
+      <div class="quote-box">「沒有人能傷害你，除非你允許他。」— Epictetus</div>
+      <h3>情緒來源分析</h3>
+      <p>傷你的不是別人的話，是你自己內在的「應激系統」。</p>
+      <ul>
+        <li>被叫「豬」→ 生氣（觸發被貶低的恐懼）</li>
+        <li>被叫「韓國人」→ 無感（沒有觸發內在恐懼）</li>
+      </ul>
+      <h3>垃圾桶練習（實踐法）</h3>
+      <ul>
+        <li>① 閉眼回想批評場景</li>
+        <li>② 左手邊放想像的垃圾桶</li>
+        <li>③ 一句一句播放批評</li>
+        <li>④ 有幫助 → 收進心裡（賺到了）</li>
+        <li>⑤ 沒幫助 → 丟垃圾桶（不浪費力氣）</li>
+      </ul>
+      <h3>金句</h3>
+      <div class="quote-box">「他說那句話是為了他的需要，你聽進去是為了你的需要」</div>
+      <div class="quote-box">「成熟 = 我是第一個捍衛自己情緒邊界的人」</div>
+      <h3>推薦書籍</h3>
+      <p>《幸福人生的十大真案》</p>
+    `
+  },
+  {
+    id: "05", file: "05_fliplife",
+    title: "當你開始遇到這三種人，代表你快翻身了",
+    subtitle: "",
+    date: "2026-03-01", source: "Facebook", duration: "約2:30",
+    tags: ["認知", "人脈"],
+    stars: 4, ethics: false,
+    preview: "圈子先變，數字才變。翻身三階段：懷疑者、比你強30%的人、讓你不舒服的人。",
+    categories: ["人脈", "認知"],
+    body: `
+      <div class="quote-box">「翻身不是數字先變，是圈子先變。」</div>
+      <h3>三種人</h3>
+      <ul>
+        <li><b>第一種：懷疑者</b> — 質疑你的人。你還在做，他們就會消失或轉變。</li>
+        <li><b>第二種：比你強30%的人</b> — 聊得不舒服 = 正在上升；聊得舒服 = 原地踏步。</li>
+        <li><b>第三種：讓你不舒服的人</b> — 思維方式更高，讓你看見自己的盲點。</li>
+      </ul>
+      <h3>金句</h3>
+      <div class="quote-box">「聊得舒服 = 原地；聊得不舒服 = 正在上升。」</div>
+    `
+  },
+  {
+    id: "06", file: "06_dareman",
+    title: "做一個敢「要」的男人",
+    subtitle: "",
+    date: "2026-03-01", source: "Facebook", duration: "約2:55",
+    tags: ["感情", "心理學"],
+    stars: 4, ethics: true,
+    preview: "感情中主動出擊，讓對方先付出（沉沒成本），製造危機感（稀缺性原則）。",
+    categories: ["感情"],
+    body: `
+      <h3>三大策略</h3>
+      <ul>
+        <li><b>策略一：主動出擊</b> — 不等對方先表態，主動創造接觸機會。</li>
+        <li><b>策略二：讓她先付出</b> — 沉沒成本效應：誰先付出誰不捨得離開。</li>
+        <li><b>策略三：製造危機感</b> — 稀缺性：讓對方感受到你是有選擇的人。</li>
+      </ul>
+      <h3>底層邏輯</h3>
+      <p>沉沒成本效應：人對已投入的事情越捨不得放棄。</p>
+      <h3>倫理邊界</h3>
+      <ul>
+        <li>✅ 知道自己的價值，真心交流</li>
+        <li>❌ 刻意操控傷人</li>
+      </ul>
+    `
+  },
+  {
+    id: "07", file: "07_guanxi",
+    title: "學古人智慧，拆解人情密碼",
+    subtitle: "老張 vs 院長",
+    date: "2026-03-01", source: "Facebook", duration: "約3:00",
+    tags: ["法家", "人脈"],
+    stars: 5, ethics: false,
+    preview: "三次拜訪，從熱情接待到掛電話。讀懂潛台詞，別讓人從你身上聞到危險的氣息。",
+    categories: ["人脈", "以退為進"],
+    body: `
+      <h3>案例：老張 vs 院長（三次失敗）</h3>
+      <ul>
+        <li><b>第一次</b>：熱情接待，院長說「明年12月再來」</li>
+        <li><b>第二次</b>（半個月後拜訪）：不太熱情，明顯不耐煩</li>
+        <li><b>第三次</b>（打電話約吃飯）：「沒時間沒空」直接掛電話</li>
+      </ul>
+      <h3>三大洞察</h3>
+      <ul>
+        <li><b>洞察一：讀懂潛台詞</b> — 院長每次回應都是暗示，老張全部讀錯。</li>
+        <li><b>洞察二：危險的氣息</b> — 讓對方覺得跟你沾邊有風險，他就不敢輕易往來。</li>
+        <li><b>洞察三：思維方式決定命運</b> — 窮人最缺的不是錢，是思維方式。</li>
+      </ul>
+      <div class="quote-box">「從你身上聞到了危險的氣息」</div>
+    `
+  },
+  {
+    id: "08", file: "08_shengyi",
+    title: "生意的本質",
+    subtitle: "",
+    date: "2026-03-01", source: "Facebook Reel", duration: "約20秒",
+    tags: ["商業", "認知"],
+    stars: 4, ethics: false,
+    preview: "生意的本質是提供價值和分享。做一單生意，交一個朋友，留一個口碑。",
+    categories: ["認知"],
+    body: `
+      <div class="quote-box">「生意的本質是提供價值和分享。你把好的東西分享給剛好需要的人，做一單生意交一個朋友，留一個口碑。」</div>
+      <h3>深層意涵</h3>
+      <ul>
+        <li>生意不是零和遊戲，是創造價值的過程</li>
+        <li>真正的商業關係建立在互利和信任上</li>
+        <li>口碑是最持久的資產</li>
+      </ul>
+      <h3>哲學定位</h3>
+      <p>儒商哲學：義利合一，長期信任 > 短期利益。</p>
+    `
+  },
+  {
+    id: "09", file: "09_guiren",
+    title: "學會結交貴人的三大核心技能",
+    subtitle: "Danny 教授",
+    date: "2026-03-01", source: "Facebook", duration: "約15分",
+    tags: ["人脈", "商業"],
+    stars: 3, ethics: false,
+    preview: "⚠️ 課程廣告。貴人幫你因為利益一致——借10萬入高爾夫球會，找到平等切入點。",
+    categories: ["人脈"],
+    body: `
+      <p style="background:rgba(217,119,6,0.15);border:1px solid rgba(217,119,6,0.3);padding:8px 12px;border-radius:8px;color:#fcd34d;margin-bottom:16px;">⚠️ 此影片為課程銷售廣告，核心觀點可信，但有行銷成分。</p>
+      <h3>核心故事</h3>
+      <p>23歲借10萬美金入高爾夫球會：用「讓 Steven 開門」建立信任，用「單差點拉平對話」找到平等切入點，最終獲得行長投資。</p>
+      <h3>三大核心技能</h3>
+      <ul>
+        <li><b>技能一</b>：主動進入牛人的圈子</li>
+        <li><b>技能二</b>：人情世故 > 能力（圈層中情商更重要）</li>
+        <li><b>技能三</b>：讓貴人幫你背書（他投資你，他希望你成功）</li>
+      </ul>
+      <div class="quote-box">「貴人幫你是因為利益一致——不是單純善意。」</div>
+    `
+  },
+  {
+    id: "10", file: "10_danny6",
+    title: "關係越好越不能跟別人講的六句話",
+    subtitle: "Danny 教授",
+    date: "2026-03-01", source: "Facebook", duration: "約13分",
+    tags: ["人脈", "法家"],
+    stars: 5, ethics: false,
+    preview: "三代傳承六大秘籍：財不露白、家醜不外揚、不給意見、不輕易承諾、不張揚、不暴露缺點。",
+    categories: ["人脈", "以退為進"],
+    body: `
+      <div class="quote-box">「行走江湖三代傳承的六大秘籍」</div>
+      <h3>六大秘籍</h3>
+      <ul>
+        <li><b>①財不露白</b> — 不展示財富，避免嫉妒</li>
+        <li><b>②家醜不外揚</b> — 家庭問題不對外，保全家族尊嚴</li>
+        <li><b>③別人沒問不給意見</b> — 沒被邀請的意見是干涉，不是幫助</li>
+        <li><b>④不輕易承諾</b> — 承諾是信用，輕易承諾就是透支信用</li>
+        <li><b>⑤靠關係不張揚</b> — 有靠山不炫耀，用時才有效果</li>
+        <li><b>⑥不暴露缺點</b> — 競爭環境中，缺點是別人的把柄</li>
+      </ul>
+      <h3>古典依據</h3>
+      <p>「滿招損，謙受益」；「言必信，行必果」</p>
+    `
+  },
+  {
+    id: "11", file: "11_drucker",
+    title: "德魯克領導力三大指標",
+    subtitle: "火柴人頻道",
+    date: "2026-03-02", source: "Facebook", duration: "不明",
+    tags: ["管理", "認知"],
+    stars: 4, ethics: false,
+    preview: "真正的領導力跟魅力關係不大。核心是帶領團隊做出績效，正直是底線。",
+    categories: ["管理", "認知"],
+    body: `
+      <div class="quote-box">「真正的領導力跟魅力關係不大，甚至過度依賴個人魅力反而很危險。」— 彼得·德魯克</div>
+      <h3>三大指標</h3>
+      <ul>
+        <li><b>①確立使命與方向</b> — 領導者首要任務是釐清「我們要做什麼」</li>
+        <li><b>②帶領團隊做出績效</b> — 領導力的核心就是績效，不是口才或關係</li>
+        <li><b>③正直是底線</b> — 沒有商量餘地。正直才能真正贏得信任與追隨</li>
+      </ul>
+      <h3>反直覺洞察</h3>
+      <p>魅力型領導的危險：容易讓人固執、聽不進意見、覺得自己絕對正確。</p>
+      <div class="quote-box">「領導力是帶領團隊做出成績，不是能說會道或擅長搞關係。」</div>
+    `
+  },
+  {
+    id: "12", file: "12_dharani",
+    title: "陀羅尼：兩千五百年前的壓縮演算法",
+    subtitle: "",
+    date: "2026-03-02", source: "YouTube 講座", duration: "長影片",
+    tags: ["佛學", "認知"],
+    stars: 3, ethics: false,
+    preview: "陀羅尼不是咒語，是佛教設計的認知壓縮系統。壓縮即智慧，與 AI 大語言模型同構。",
+    categories: ["認知"],
+    body: `
+      <div class="quote-box">「陀羅尼不是咒語，它是人類兩千五百年前發明的壓縮演算法。」</div>
+      <h3>核心概念</h3>
+      <ul>
+        <li><b>陀羅尼</b>（梵語 dhāraṇī）= 總持 = 用極簡形式把握極豐富的內容</li>
+        <li>底層原理與 ChatGPT 同構：壓縮 → 用極少符號承載極大意義</li>
+        <li>AI 的解碼器 = 萬億參數；陀羅尼的解碼器 = 你的意識</li>
+      </ul>
+      <h3>神經夾帶</h3>
+      <p>重複聲音刺激可引發神經夾帶（Neural Entrainment）——大腦神經元自發與外部節奏同步震盪。這是腦電圖可量測的現象，不是玄學。</p>
+      <h3>跨文明驗證</h3>
+      <p>基督教「耶穌禱文」、伊斯蘭蘇菲派「迪克爾」、印度教「曼特羅加帕」——不同文明獨立發展出相同機制。</p>
+      <div class="quote-box">「壓縮即智慧——無論是萬億引數壓縮人類文明，還是幾個音節壓縮意識洞察，背後都是同一個原理。」</div>
+      <h3>與 AI 的類比</h3>
+      <p>陀羅尼的儀軌 = system prompt；具體唸誦 = user prompt。整套系統是精心設計的意識程式設計流程。</p>
+    `
+  },
+  {
+    id: "13", file: "13_women",
+    title: "讓女人離不開你的三樣東西",
+    subtitle: "",
+    date: "2026-03-01", source: "Facebook", duration: "約3-4分",
+    tags: ["感情", "心理學"],
+    stars: 4, ethics: true,
+    preview: "主動攻擊性、讓她先付出（沉沒成本）、給危機感（稀缺性原則）。感情中站上位的三大策略。",
+    categories: ["感情"],
+    body: `
+      <h3>三大策略</h3>
+      <ul>
+        <li><b>策略一：主動攻擊性</b> — 女性天生對攻擊性毫無抵抗力。她願意赴約 = 做好了被拿下的準備。</li>
+        <li><b>策略二：讓她先付出</b> — 沉沒成本效應。讓她順路帶咖啡、有意讓她等你下班，付出後再肯定她：「有你真好，你太貼心了」</li>
+        <li><b>策略三：給危機感</b> — 稀缺性原則。讓她知道你有其他追求者、適度延遲回訊。可能性一旦變弱，反而激發競爭本能。</li>
+      </ul>
+      <h3>底層邏輯</h3>
+      <p>誰先付出多，誰就更不捨得放棄對方（沉沒成本決定誰更願意留下）。</p>
+      <h3>倫理邊界</h3>
+      <ul>
+        <li>✅ 技巧是工具，目標是建立真實連結</li>
+        <li>❌ 刻意製造情感傷害 = 操控</li>
+      </ul>
+      <p style="margin-top:12px;color:#94a3b8;font-size:0.85rem;">與 06_dareman 同屬感情主動策略系列。</p>
+    `
+  }
+];
+
+let activeFilter = 'all';
+
+function renderGrid(data) {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = data.map(v => `
+    <div class="card" onclick="openModal(${v.id - 0})">
+      <div class="card-header">
+        <div class="card-num">${v.id}</div>
+        <div>
+          <div class="card-title">${v.title}</div>
+          ${v.subtitle ? `<div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">${v.subtitle}</div>` : ''}
+        </div>
+      </div>
+      <div class="card-meta">
+        ${v.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('')}
+        ${v.ethics ? `<span style="background:rgba(220,38,38,0.15);color:#fca5a5;padding:2px 10px;border-radius:12px;font-size:0.72rem;">⚠️ 倫理</span>` : ''}
+      </div>
+      <div class="card-preview">${v.preview}</div>
+      <div class="card-date">
+        <span>${v.date} · ${v.source} · ${v.duration}</span>
+        <span class="stars">${'★'.repeat(v.stars)}${'☆'.repeat(5-v.stars)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filter(cat) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const filtered = cat === 'all' ? videos : videos.filter(v => v.categories.includes(cat));
+  renderGrid(filtered);
+}
+
+function openModal(idx) {
+  const v = videos.find(x => parseInt(x.id) === idx);
+  if (!v) return;
+  document.getElementById('modal-title').textContent = `${v.id}. ${v.title}`;
+  document.getElementById('modal-tags').innerHTML = v.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('') + `<span style="color:#94a3b8;font-size:0.8rem;align-self:center;margin-left:4px;">${v.date} · ${v.source}</span>`;
+  document.getElementById('modal-body').innerHTML = v.body;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+renderGrid(videos);
+</script>
+</body>
+</html>
